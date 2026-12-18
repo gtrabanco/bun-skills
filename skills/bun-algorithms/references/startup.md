@@ -4,13 +4,15 @@ Startup is a feature: agents run CLIs thousands of times.
 
 ## Ladder (from first principles to the full kitchen sink)
 
-| technique                                                | gain (typical)                                                              | when                                                                                                                          |
-| -------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| run `.ts` directly, no build                             | baseline                                                                    | Bun strips types in-process; do NOT add a build step for the runtime. (Exception: you publish `.d.ts` — then `tsc` for that.) |
-| `bun build --bytecode ./x.ts --target=bun --outdir dist` | 1.5–2x startup on small CLI; 2–4x on large apps                             | CLI entrypoints, test runners, hooks                                                                                          |
-| `bun build --compile --bytecode` bundle                  | same bytecode win + no Bun install at target                                | distributable executables                                                                                                     |
-| `bun compile` (≈ `bun build --compile --aot`)            | faster start + less memory; typed code runs faster                          | long-lived binaries, agents, servers                                                                                          |
-| `--bytecode-order` PGO layout                            | measured in Bun docs: 1.0s → 0.53s cold start, −40 MB memory on a large CLI | production CLI builds                                                                                                         |
+| technique                                                | gain (typical)                                                                      | when                                                                                                                           |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| run `.ts` directly, no build                             | baseline                                                                            | Bun strips types in-process; do NOT add a build step for the runtime. (Exception: you publish `.d.ts` — then `tsc` for that.)  |
+| `bun build --bytecode ./x.ts --target=bun --outdir dist` | 1.5–2x startup on small CLI; 2–4x on large apps                                     | CLI entrypoints, test runners, hooks                                                                                           |
+| `bun build --compile --bytecode` bundle                  | same bytecode win + no Bun install at target                                        | distributable executables (still JIT; pass `--trim` — see below — to shrink it)                                                |
+| `bun compile` (`bun build --compile --aot`)              | 3.5–4.7x faster start + ~39% less memory on typed code (type errors fail the build) | servers/CLIs whose code JSC compiles AOT; warmed-up JIT still wins on untyped code/`eval` (compile `--no-aot` to A/B)          |
+| `bun compile --trim`                                     | hello world 69.5 → 19.4 MB (8.3x vs plain `bun build --compile`)                    | distributable binaries; removed APIs throw `ERR_FEATURE_REMOVED` when called (size docs: `--explain=trim` lists what was kept) |
+| `--bytecode-order` PGO layout                            | measured in Bun docs: 1.0s → 0.53s cold start, −40 MB memory on a large CLI         | production CLI builds (JIT variants)                                                                                           |
+| `--aot-order` PGO layout                                 | 1.67s → 0.69s cold start on a large CLI (Bun's numbers)                             | AOT executables, recorded on Linux                                                                                             |
 
 ## Bytecode quick recipe
 
@@ -52,10 +54,19 @@ then once the program is interactive: `Bun.unsafe.setJITPolicy(1)`.
   `JSON.parse` results used directly (`as` casts don't help — see io-and-json: rebuild
   objects), `eval`/`new Function` code, `Array.prototype` mutations (built-ins read-only),
   computed keys on hot objects.
-- `bun check --aot --explain src/cli.ts` lists slow paths (worst first) without building.
+- `bun check --aot --explain src/cli.ts` lists slow paths (worst first) without building;
+  `bun compile ./x.ts --explain` does the same at build time and suggests fixes.
 - `int32` type from `bun` = 4-byte ints + no float checks in the executable:
   `import type { int32 } from "bun"` for fields of millions-of-objects classes;
   wrap arithmetic with `| 0` where the build needs proof.
+- AOT runs **production by default**: no `.env`/`bunfig.toml` unless `--development` or
+  `--compile-autoload-bunfig`; `import()` only loads code inside the build unless
+  `--aot-allow-code-from-disk`; embed non-source assets with `--asset`; build for your
+  platform only. `--sourcemap=external` keeps sources out of the binary; `--obfuscate`
+  also empties function/class names.
+- `bun compile <pkg-name>` builds the installed npm package's CLI; `bun test --aot` compiles
+  tests + imports and runs those; one runtime shared by many programs via
+  `--no-compile-runtime` + `bun --aot-program-file` (build/run with the same Bun version).
 
 ## Preload and config cost
 

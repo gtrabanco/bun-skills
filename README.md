@@ -5,33 +5,11 @@ JavaScript/TypeScript usage, and a discovery-first CLI guide. Written for agents
 Code, Codex, Cursor, Pi, opencode, ...) with **progressive loading**: the agent reads a
 small `SKILL.md` and only opens the `references/*.md` it needs.
 
-Verified against Bun **1.5** (JavaScriptCore) and the Bun docs at bun.com. Every
-performance claim in these skills either cites a bench you can run, or names itself as
-directional. The catalog's own anti-assumption policy is baked in: agents probe the
-runtime (`bun -e`), check `bun <cmd> --help`, and fetch docs as markdown
-(`https://bun.com/docs/<slug>.md`) instead of trusting memory.
-
-## Skills
-
-| Skill                                              | What it does                                                                                                                                                                                                                                 |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`bun-algorithms`](skills/bun-algorithms/SKILL.md) | Performance-focused algorithm & data-structure patterns under Bun/JavaScriptCore: collections, loops, strings, hashing/binary, IO & JSON, memory & GC, concurrency, startup and how to benchmark (mitata, `Bun.nanoseconds`).                |
-| [`bun-modernjs`](skills/bun-modernjs/SKILL.md)     | Modern JS/TS catalog with per-feature minimum versions for Bun + Node: ES2023–2027 features, async/resources, iterators, Temporal, modules, TS 6/7 — plus a probe script to verify against the installed runtime before relying on anything. |
-| [`bun-cli`](skills/bun-cli/SKILL.md)               | Driving the Bun CLI correctly from an agent: discovery-first workflow (`--help`, docs-as-markdown), scripts, package management, build/compile, test runner, formatting/lint/type-check, env vars, and upgrading (canary/stable channels).   |
-
-Each skill is a small `SKILL.md` (progressive loading) with self-contained `references/*.md` loaded on demand, so the agent only pays context for what it needs.
-
-# bun-skills
-
-Agent skills for the [Bun](https://bun.com) runtime — measured performance idioms, modern
-JavaScript/TypeScript usage, and a discovery-first CLI guide. Written for agents (Claude
-Code, Codex, Cursor, Pi, opencode, ...) with **progressive loading**: the agent reads a
-small `SKILL.md` and only opens the `references/*.md` it needs.
-
-Verified against Bun **1.5** (JavaScriptCore) and the Bun docs at bun.com. Every
-performance claim in these skills either cites a bench you can run, or names itself as
-directional. The catalog's own anti-assumption policy is baked in: agents probe the
-runtime (`bun -e`), check `bun <cmd> --help`, and fetch docs as markdown
+Verified against Bun **1.5.0** stable (2026-12-18) — benches re-run, flag tables re-probed
+with `--help`, and the modern-JS availability matrix re-checked against the release binary —
+and the Bun docs at bun.com. Every performance claim in these skills either cites a bench you
+can run, or names itself as directional. The catalog's own anti-assumption policy is baked in:
+agents probe the runtime (`bun -e`), check `bun <cmd> --help`, and fetch docs as markdown
 (`https://bun.com/docs/<slug>.md`) instead of trusting memory.
 
 ## Skills
@@ -130,7 +108,11 @@ their bench receipts.
 Each skill's sources of truth at time of writing: Bun 1.5.0 release + docs (2026-12),
 Node 22/24/26 releases, TC39 finished-proposals (ES2026 published, ES2027 in stage 4).
 When Bun's behavior shifts, update the availability matrix and re-run the probe recipe in
-`bun-modernjs` — its output is the thing to paste next to any claim you adjust.
+`bun-modernjs` — its output is the thing to paste next to any claim you adjust. The 1.5.0
+re-verification round (2026-12-18) folded in the Bun 1.5 announcement: AOT `bun compile`
+(`--trim`, `--aot-order`), `bun lint/fmt/check` maturation, Vitest-compatible `bun test`,
+`Promise.allKeyed`, `Bun.diff` patch/apply, zip `Bun.Archive`, `import.meta.glob`, faster
+Map iteration/JSON/typed arrays, and the breaking-changes checklist in `bun-cli`.
 
 ## Made with NaN
 

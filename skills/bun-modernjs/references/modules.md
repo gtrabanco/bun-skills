@@ -32,15 +32,29 @@ Use: multi-CLI single entrypoints, side-effectful modules you might never touch 
 path (reporters, analytics, telemetry). Note: `bun build` refuses to bundle `import.defer()`
 targets (must be external/copy) — for static `import defer *` it bundles and warns.
 
+## `import.meta.glob` (Vite-shaped; Bun ≥ 1.5)
+
+```ts
+const pages = import.meta.glob("./pages/*.ts"); // { path: () => import(...) }
+const eager = import.meta.glob("./pages/*.ts", {
+  eager: true,
+  import: "title",
+});
+```
+
+Available in `bun run`, `bun test`, `bun build` and the dev server; Vite's query suffixes
+(`?inline`, `?url`, `?worker`, CSS-module class names) work at runtime too.
+
 ## Source phase imports (`import source`) — wasm
 
 ```ts
-import source wasmModule from "./add.wasm"; // module object, not instance
-const inst = new WebAssembly.Instance(wasmModule);
+import source wasmModule from "./add.wasm"; // compiled WebAssembly.Module, not instance
+const { exports } = await WebAssembly.instantiate(wasmModule);
 ```
 
-Node parity partial; `bun build` supports bundling/embedding; `tsc` 6.0 does not parse it
-(Bun's `bun check` does).
+- Since Bun 1.5 this works in `bun run`, `bun build`, `bun compile` and the dev server
+  (and `import.source()` dynamically); browser bundles fetch+compile for you.
+- Node parity partial; `tsc` 6.0 does not parse it (Bun's `bun check` does).
 
 ## CommonJS/ESM interop on Bun
 

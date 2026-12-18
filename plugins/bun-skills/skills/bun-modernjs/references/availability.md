@@ -37,7 +37,7 @@ browser-compat-data, cross-checked against Bun docs/blog.
 | `using` / `await using` (explicit resource mgmt)                | stage-4 → ES2026 | 1.1.x (verified 1.2)                       | 22.0 (flag→enabled)   | verified                     |
 | `DisposableStack`/`AsyncDisposableStack`                        | ES2026-era       | 1.3 (blog: implements)                     | 24.x                  | verified                     |
 | `Temporal` (full namespace)                                     | 2027 (stage 4)   | 1.3+ (verified 1.5; blog: temporal global) | 26.x                  | verified                     |
-| `Iterator.zip/zipKeyed` (Joint Iteration)                       | 2027 shipped era | check probe                                | 26.x                  | **probe first**              |
+| `Iterator.zip/zipKeyed` (Joint Iteration)                       | 2027 shipped era | fn present in 1.5, **broken/probe**        | 26.x                  | **probe first**              |
 | `Atomics.pause`                                                 | 2026 era         | 1.5 (verified)                             | 26.x                  | verified                     |
 | Well-formed... (`Symbol.dispose/asyncDispose`)                  | pre-ES           | 1.1.x                                      | 20.x LTS via polyfill | verified native              |
 
@@ -45,39 +45,43 @@ browser-compat-data, cross-checked against Bun docs/blog.
 
 ## Runtime / Web APIs on Bun (native, prefer over npm)
 
-| API                                                  | Bun min                           | note                                                  |
-| ---------------------------------------------------- | --------------------------------- | ----------------------------------------------------- |
-| `Bun.file/Bun.write` (syscall-picked IO)             | 0.x                               | core — always                                         |
-| `Bun.hash` (wyhash/xxhash/crc)                       | 1.0                               | non-crypto hashing                                    |
-| `Bun.CryptoHasher` (+`digest(into)`)                 | 0.x                               | crypto incremental                                    |
-| `Bun.password` (argon2id/bcrypt)                     | 1.0.x                             | async off-thread                                      |
-| `bun:sqlite` (cached statements, WAL)                | 0.x                               | fastest JS sqlite driver                              |
-| `Bun.serve` (+reusePort, http2/http3 experimental)   | 0.x/1.1+                          | reusePort 1.0.x                                       |
-| `Bun.listen/Bun.connect` (TCP)                       | 0.x                               | one-handler-per-server design                         |
-| `Bun Manny` mmap (`Bun.mmap`)                        | 0.x                               | Linuxzero-copy                                        |
-| `Bun.Glob`                                           | 0.2                               | glob; `scan/asIterator`                               |
-| `Bun.S3Client`                                       | 1.1.x                             | native S3                                             |
-| `Bun.RedisClient`/`Bun.redis`                        | 1.2.x (docs redis 1.2.23 pub/sub) | valkey/redis                                          |
-| `Bun.sql` (postgres)                                 | 1.1.x                             | tagged templates                                      |
-| `Bun.YAML`                                           | 1.3 (blog)                        | parse/stringify                                       |
-| `Bun.secrets`                                        | 1.3                               | OS keychain                                           |
-| `Bun.stripANSI/stringWidth/sliceAnsi/wrapAnsi`       | 1.3                               | terminal strings                                      |
-| `Bun.randomUUIDv7`                                   | 1.1.x                             | monotonic UUID                                        |
-| `Bun.deepEquals`                                     | 1.1.x                             | fast deep equal                                       |
-| `Bun indifferentFetchSession` (`Bun.FetchSession`)   | 1.5 (verified)                    | pooled fetch with TLS/proxy config                    |
-| `Bun.FetchSession`, `Bun.semver.order`, `Bun.diff.*` | 1.5 (verified)                    |                                                       |
-| `bun:jsc` heapStats/bytecodeOrderStats               | 1.2+                              | GC/startup introspection                              |
-| `bun build --bytecode`                               | 1.0.x                             | startup                                               |
-| `bun build --compile`                                | 1.1.x                             | executables                                           |
-| `bun compile`(AOT)                                   | 1.5.x (experimental)              | type-driven machine code                              |
-| `bun check`                                          | 1.5.x                             | parallel type checker (tsc 7.1 parity)                |
-| `bun fmt` / `bun lint`                               | 1.5.x                             | formatter/linter (Prettier/ESLint compatible configs) |
-| import loaders: yaml/toml/json5/xml/md/sqlite        | 1.1.x–1.4 (yaml 1.3, xml 1.4)     | `with { type: "yaml" }` etc                           |
-| `import defer * as ns` / `import.source()`           | 1.4-era (verified)                | lazy/wasm source                                      |
-| `HTMLRewriter`                                       | 0.x                               | streaming html rewrite                                |
-| `Bun.Transpiler`                                     | 0.x                               | in-process TS/JSX                                     |
-| `--hot`, `--watch`                                   | 0.x/1.0                           | server hot reload / process restart                   |
-| `Bun.spawn` IPC, `timeout`/`maxBuffer` opts          | 1.0.x                             | child processes                                       |
+| API                                                  | Bun min                           | note                                                     |
+| ---------------------------------------------------- | --------------------------------- | -------------------------------------------------------- |
+| `Bun.file/Bun.write` (syscall-picked IO)             | 0.x                               | core — always                                            |
+| `Bun.hash` (wyhash/xxhash/crc)                       | 1.0                               | non-crypto hashing                                       |
+| `Bun.CryptoHasher` (+`digest(into)`)                 | 0.x                               | crypto incremental                                       |
+| `Bun.password` (argon2id/bcrypt)                     | 1.0.x                             | async off-thread                                         |
+| `bun:sqlite` (cached statements, WAL)                | 0.x                               | fastest JS sqlite driver                                 |
+| `Bun.serve` (+reusePort, http2/http3 experimental)   | 0.x/1.1+                          | reusePort 1.0.x                                          |
+| `Bun.listen/Bun.connect` (TCP)                       | 0.x                               | one-handler-per-server design                            |
+| `Bun Manny` mmap (`Bun.mmap`)                        | 0.x                               | Linuxzero-copy                                           |
+| `Bun.Glob`                                           | 0.2                               | glob; `scan/asIterator`                                  |
+| `Bun.S3Client`                                       | 1.1.x                             | native S3                                                |
+| `Bun.RedisClient`/`Bun.redis`                        | 1.2.x (docs redis 1.2.23 pub/sub) | valkey/redis                                             |
+| `Bun.sql` (postgres)                                 | 1.1.x                             | tagged templates                                         |
+| `Bun.YAML`                                           | 1.3 (blog)                        | parse/stringify                                          |
+| `Bun.secrets`                                        | 1.3                               | OS keychain                                              |
+| `Bun.stripANSI/stringWidth/sliceAnsi/wrapAnsi`       | 1.3                               | terminal strings                                         |
+| `Bun.randomUUIDv7`                                   | 1.1.x                             | monotonic UUID                                           |
+| `Bun.deepEquals`                                     | 1.1.x                             | fast deep equal                                          |
+| `Bun.FetchSession` (+ `{ session }` per-request)     | 1.5 (verified)                    | pooled fetch with own TLS/proxy/keep-alive               |
+| `Bun.semver.order`, `Bun.diff.*` (patch/apply/hunks) | 1.5 (verified)                    | jsdiff-shaped; `diff` npm replacement                    |
+| `Bun.Archive` zip (create/extract, auto-detect)      | 1.5 (verified)                    | tar since earlier; write()/read() format flag            |
+| `Promise.allKeyed` / `allSettledKeyed` \*            | 1.5 (verified)                    | object-shaped `Promise.all` (TC39 stage 3)               |
+| `import.meta.glob` (+ `?inline/?worker/?url` suffix) | 1.5 (verified)                    | Vite-shaped; run/test/build + dev server                 |
+| `bun:jsc` heapStats/bytecodeOrderStats               | 1.2+                              | GC/startup introspection                                 |
+| `bun build --bytecode`                               | 1.0.x                             | startup                                                  |
+| `bun build --compile`                                | 1.1.x                             | executables                                              |
+| `bun compile`(AOT)                                   | 1.5.x (experimental)              | type-driven machine code; `--trim`, `--aot-order`        |
+| `bun build --dts` / `--library`                      | 1.5.x                             | .d.ts + publishable package.json from the bundler        |
+| `bun check`                                          | 1.5.x                             | parallel type checker (tsc 7.1 parity, `-i` incremental) |
+| `bun fmt` / `bun lint`                               | 1.5.x                             | formatter/linter (Prettier/ESLint compatible configs)    |
+| import loaders: yaml/toml/json5/xml/md/sqlite        | 1.1.x–1.4 (yaml 1.3, xml 1.4)     | `with { type: "yaml" }` etc                              |
+| `import defer * as ns` / `import.source()`           | 1.4-era (verified)                | lazy/wasm source (runtime-usable since 1.5)              |
+| `HTMLRewriter`                                       | 0.x                               | streaming html rewrite                                   |
+| `Bun.Transpiler`                                     | 0.x                               | in-process TS/JSX                                        |
+| `--hot`, `--watch`                                   | 0.x/1.0                           | server hot reload / process restart                      |
+| `Bun.spawn` IPC, `timeout`/`maxBuffer` opts          | 1.0.x                             | child processes                                          |
 
 Node-column meaning: first LTS/Current version where it's default-enabled. When in doubt,
 `node -p "typeof X"` — faster than trusting any table (including this one).

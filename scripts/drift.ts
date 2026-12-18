@@ -203,6 +203,41 @@ const docAnchors: Array<{ url: string; file: string; needles: string[] }> = [
     file: "skills/bun-cli/SKILL.md",
     needles: ["--canary", "--stable", "crash reports"],
   },
+  {
+    url: "https://bun.com/docs/lint.md",
+    file: "skills/bun-cli/SKILL.md",
+    needles: ["--type-aware", "--fix", "--doctor", "bunfig.toml"],
+  },
+  {
+    url: "https://bun.com/docs/format.md",
+    file: "skills/bun-cli/SKILL.md",
+    needles: ["--staged", "--changed", "bunfig.toml"],
+  },
+  {
+    url: "https://bun.com/docs/compiler/aot.md",
+    file: "skills/bun-algorithms/references/startup.md",
+    needles: ["--trim", "--asset", "--aot-order"],
+  },
+  {
+    url: "https://bun.com/docs/compiler/size.md",
+    file: "skills/bun-algorithms/references/startup.md",
+    needles: ["--trim", "ERR_FEATURE_REMOVED", "explain=trim"],
+  },
+  {
+    url: "https://bun.com/docs/runtime/diff.md",
+    file: "skills/bun-modernjs/references/availability.md",
+    needles: ["createPatch", "applyPatch", "Bun.diff"],
+  },
+  {
+    url: "https://bun.com/docs/runtime/archive.md",
+    file: "skills/bun-algorithms/references/binary-and-hashing.md",
+    needles: ["Bun.Archive", 'format: "zip"'],
+  },
+  {
+    url: "https://bun.com/docs/test/mocks.md",
+    file: "skills/bun-cli/references/recipes.md",
+    needles: ["vi.mock", "vi.hoisted", "mock.module"],
+  },
 ];
 
 for (const a of docAnchors) {
@@ -257,7 +292,22 @@ const claims: FlagClaim[] = [
     file: "skills/bun-cli/references/recipes.md",
   },
   { cmd: "test", flag: "--only", file: "skills/bun-cli/references/recipes.md" },
+  {
+    cmd: "test",
+    flag: "--environment",
+    file: "skills/bun-cli/references/recipes.md",
+  },
+  {
+    cmd: "test",
+    flag: "--files-from",
+    file: "skills/bun-cli/references/recipes.md",
+  },
   { cmd: "check", flag: "--aot", file: "skills/bun-cli/references/recipes.md" },
+  {
+    cmd: "check",
+    flag: "--no-follow-imports",
+    file: "skills/bun-cli/references/recipes.md",
+  },
   {
     cmd: "fmt",
     flag: "--staged",
@@ -265,13 +315,33 @@ const claims: FlagClaim[] = [
   },
   { cmd: "lint", flag: "--fix", file: "skills/bun-cli/references/recipes.md" },
   {
+    cmd: "lint",
+    flag: "--type-aware",
+    file: "skills/bun-cli/SKILL.md",
+  },
+  {
     cmd: "build",
     flag: "--bytecode",
     file: "skills/bun-cli/references/recipes.md",
   },
   {
+    cmd: "build",
+    flag: "--dts",
+    file: "skills/bun-cli/references/recipes.md",
+  },
+  {
+    cmd: "build",
+    flag: "--library",
+    file: "skills/bun-cli/references/recipes.md",
+  },
+  {
     cmd: "compile",
-    flag: "--bytecode-order",
+    flag: "--trim",
+    file: "skills/bun-cli/references/recipes.md",
+  },
+  {
+    cmd: "compile",
+    flag: "--aot-order",
     file: "skills/bun-cli/references/recipes.md",
   },
   {

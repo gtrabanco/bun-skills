@@ -24,6 +24,9 @@ needle sits late in the array — which is exactly the case worth protecting aga
 
 ## Verified idioms (bun 1.5, mitata)
 
+Re-measured on Bun 1.5.0 final: Map set+get with dynamic keys ~100 µs vs object ~255 µs
+(2.5x); the Map-iteration fast path (no per-entry array) landed in 1.5 — see loops-and-iterators.
+
 ```ts
 // WRONG default: O(n) membership in a loop
 for (const u of users) {

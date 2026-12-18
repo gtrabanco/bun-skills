@@ -104,7 +104,10 @@ for (const [a, b] of Iterator.zip(xs, ys)) { ... }
 const both = Iterator.zipKeyed(temps, times);            // { temps, times }
 ```
 
-Until then, the index-join loop is the honest fallback:
+Status on Bun 1.5.0: the functions exist (`typeof Iterator.zip === "function"`) but calling
+them throws `TypeError: GetIteratorFlattenable expects its first argument to be an object`
+for valid inputs — **probe behavior, not just presence**, before relying. Until it works,
+the index-join loop is the honest fallback:
 
 ```ts
 const n = Math.min(xs.length, ys.length);

@@ -50,6 +50,8 @@ bun check src/a.ts              # file + imports
 bun check -p packages/server    # workspace
 bun check -b                    # follow project references (tsc -b parity)
 bun check --incremental         # cache via tsconfig.bun-check.tsbuildinfo
+bun check -i                    # incremental + affected-files-only recheck (1.5: first run 287 ms, no-change 9 ms on Playwright-scale trees)
+bun check --no-follow-imports src/api.ts  # whole project loaded, errors only in named files (migrations, pre-commit)
 bun check --aot --explain src/cli.ts   # also list what `bun compile` would deopt (worst first)
 bun --check src/index.ts        # check then run; nothing runs if errors
 bun test --check                # check tests and their imports before running
@@ -59,7 +61,12 @@ bun build --check src/a.ts --outdir dist
 - Prettier-styled per-error output; in CI it emits exactly one line per error + GitHub
   workflow annotations; exit 1 on any error; **empty runs fail** (nothing to check = config
   problem). `--threads=N` on shared runners.
-- Keep `tsc` only to emit `.d.ts` (`bun check` writes nothing).
+- 1.5 follows TypeScript **7.1** (target default `es2026`): new errors can appear on code that
+  passed 7.0. With tsconfig `incremental`/`composite`, it writes a
+  `tsconfig.bun-check.tsbuildinfo` — gitignore it, and pass `--force` when checking untrusted
+  code (Bun trusts the cache). `--incremental` (or `-i`) is the CI-friendly reuse lever.
+- Keep `tsc` only to emit `.d.ts` — or drop it: `bun build --dts` (and `--library`, which also
+  writes a publish-ready `package.json`) generate declarations from the bundler since 1.5.
 
 ## Type stripping rules (what Bun runs)
 

@@ -5,13 +5,16 @@ for JSC: expect different numbers on V8/Node.
 
 ## The measured ladder (sum 200k numbers; `bun bench/loops.bench.ts`)
 
-| Form                                          | relative         | note                                                                                       |
-| --------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------ |
-| `for (let i = 0; i < a.length; i++)`          | **1x** (~155 µs) | hoisting `.length` into a var measured no reliable win on JSC — do it only for readability |
-| `for (const x of a)`                          | ~2.3x            | iterator allocation; still fine for readability outside hot paths                          |
-| `a.forEach(fn)`                               | ~4x              | closure call per element                                                                   |
-| `a.reduce((acc,x) => acc+x, 0)`               | ~14x+ (~2.2 ms)  | worst: every step is a closure + GC pressure                                               |
-| `for await (...)` on buffered async iterables | only when async  | never to iterate sync data                                                                 |
+| Form                                          | relative              | note                                                                                       |
+| --------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------ |
+| `for (let i = 0; i < a.length; i++)`          | **1x** (~140 µs)      | hoisting `.length` into a var measured no reliable win on JSC — do it only for readability |
+| `for (const x of a)`                          | ~3x                   | iterator allocation; still fine for readability outside hot paths                          |
+| `a.forEach(fn)`                               | ~4.5x                 | closure call per element                                                                   |
+| `a.reduce((acc,x) => acc+x, 0)`               | ~15–27x (~2.4–3.7 ms) | worst: every step is a closure + GC pressure                                               |
+| `for await (...)` on buffered async iterables | only when async       | never to iterate sync data                                                                 |
+
+Re-measured on Bun 1.5.0 (this repo's bench, 3 runs; reduce has high variance run to run —
+the floor moved from ~14x to ~15x+).
 
 Rules:
 
@@ -19,6 +22,9 @@ Rules:
 - Small arrays (dozens), `map/filter` chains are clearer and the cost is noise.
 - Never `reduce`-fold a hot array. `reduce` is for _reducing to a value that isn't a sum-like
   fold_ (building a group map) or when lengths are tiny.
+- Looping a `Map` is a different story since Bun 1.5: `for (const [k, v] of map)` no longer
+  allocates a `[k, v]` array per entry (6.9x on the Bun bench; measured here at ~4.5 µs for
+  1k entries vs ~22 µs for `map.forEach`) — prefer `for..of` over `forEach` on Maps now.
 
 ## Iterator helpers: lazy, bounded pipelines
 
@@ -121,5 +127,7 @@ for await (const group of batches(users, 100)) {
   property access on a stable class is already cheap.
 - "spread is always slow" — small spreads compile to the same thing; huge
   `[...bigIterable]` does allocate; prefer `Array.from(iter)` (same thing, clearer intent).
-- "`forEach` is 16x slower" — true on V8 at large N, false on JSC (~4x) and irrelevant
+- "`forEach` is 16x slower" — true on V8 at large N, false on JSC (~4.5x) and irrelevant
   below ~200 elements. A multiple without a size is a rumor.
+- "Map iteration is slow in JS engines" — was true on JSC ≤ 1.4 (per-entry array alloc);
+  Bun 1.5 reads key/value directly in hot loops (measured ~6x faster than 1.4 rates).

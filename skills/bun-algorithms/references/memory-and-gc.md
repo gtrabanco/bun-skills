@@ -20,16 +20,25 @@ cells and individually for big ones (> ~8 KB). **Any allocation may trigger a co
 | `Bun.gc(true)` (sync full) occasionally saves then it grows again | retention from closures/long-lived maps holding derived objects                              |
 | slow full GC after a while                                        | millions of tiny long-lived objects; store aggregates instead, or in typed arrays            |
 
+Idle-cost sharp edges since 1.4.1–1.5: JSC now **deletes JIT-compiled code** from idle
+processes (an app idle 3 min after load can shed to a third of its RSS), idle-server GC
+timers back off while occasional health checks tick, and blocked threads (Atomics.wait,
+Bun.sleepSync) return their memory after ~100 ms. Consequence: after long idle, expect the
+first burst of requests to re-JIT; don't diagnose it as a leak.
+
 ## Measuring
 
 ```ts
-Bun.gc(true); // sync full GC (debug only — do not ship in hot paths)
+Bun.gc(true); // sync full GC (debug only — do not ship in hot paths); since 1.5 returns
+// freed memory to the OS before returning
 const h = (await import("bun:jsc")).heapStats(); // heapSize, objectCount, objectTypeCounts
 Bun.nanoseconds(); // monotonic ns clock for bench fences
 Bun.generateHeapSnapshot(); // JSC heap snapshot → Safari DevTools timeline
 Bun.generateHeapSnapshot("v8"); // V8-format for Chrome DevTools
-Bun.unsafe.mimallocDump(); // native (non-JS) heap summary
+Bun.unsafe.mimallocDump(); // native (non-JS) heap summary (name kept; the allocator is a
+// Rust one since 1.5 — heapStats().mimalloc has fewer fields)
 // CLI: bun --heap-prof script.ts, bun --cpu-prof-md script.ts (markdown profiles, LLM-friendly)
+// (also works under bun test on 1.5; --cpu-prof gives one profile per file with --parallel)
 ```
 
 Process RSS vs JS heap: `process.memoryUsage.rss()` vs `heapStats().heapSize + extraMemorySize`.

@@ -29,12 +29,13 @@ signal.addEventListener("abort", () => reject(signal.reason), { once: true });
 `Promise.race([work, timeout])` leaves `work` running — it's only a timeout for the _waiter_,
 not the work. `AbortSignal.timeout` cancels the underlying op. Neutral:
 
-| need                            | use                           |
-| ------------------------------- | ----------------------------- |
-| all succeed concurrently        | `Promise.all` (bounded input) |
-| best-effort partial results     | `Promise.allSettled`          |
-| first success                   | `Promise.any`                 |
-| first settle (e.g. leaderboard) | `Promise.race`                |
+| need                             | use                                                                                            |
+| -------------------------------- | ---------------------------------------------------------------------------------------------- |
+| all succeed concurrently         | `Promise.all` (bounded input)                                                                  |
+| named results, no index-juggling | `Promise.allKeyed({ user, posts })` — object in, object out (Bun ≥ 1.5; `allSettledKeyed` too) |
+| best-effort partial results      | `Promise.allSettled`                                                                           |
+| first success                    | `Promise.any`                                                                                  |
+| first settle (e.g. leaderboard)  | `Promise.race`                                                                                 |
 
 ## Explicit resource management (ES2026)
 

@@ -19,7 +19,9 @@ Escape valves in Bun:
 
 - HTML text: `Bun.escapeHTML(s)` — native, faster than a JS escape.
 - ANSI-stripped width/logic: `Bun.stringWidth`, `Bun.stripANSI`, `Bun.sliceAnsi`, `Bun.wrapAnsi`.
-- A diff/checker style ops: `Bun.diff.chars/words/lines`.
+- A diff/checker style ops: `Bun.diff.chars/words/lines` (plus `createPatch/parsePatch/
+applyPatch/hunks/arrays` since 1.5 — jsdiff-shaped results, faster than the npm `diff`
+  package by one to three orders of magnitude).
 
 ## Parsing
 
@@ -28,13 +30,18 @@ Escape valves in Bun:
   with your own constructor (stable hidden classes) — see AOT/types note.
   -psilon For `String.split`-heavy parsing, consider one-pass `indexOf` slicing on large
   documents; `split(/\s+/)` with a regex allocates a result array and regex state.
-- Regex: prefer literal regexes (created once at parse time). Constructing `new RegExp` inside
-  a hot function recompiles; cache it. Use the `y` (sticky) flag for tokenizers, `d` flag for
-  match indices, `v` flag for unicode sets. `RegExp.escape()` (ES2026, in Bun ≥ 1.2.22 for
-  types; runtime verified) to build a literal match from user input.
+- Regex paths got targeted fast paths in 1.5: `text.match(/\n/g)` scans ~7x faster,
+  `replace(/^\s+|\s+$/g, "")`-style trimming ~3x, `test()` on patterns longer than the input
+  ~3x (skips futile starts). Prefer literal regexes (created once at parse time).
+  Constructing `new RegExp` inside a hot function recompiles; cache it. Use the `y` (sticky)
+  flag for tokenizers, `d` flag for match indices, `v` flag for unicode sets.
+  `RegExp.escape()` (ES2026, in Bun ≥ 1.2.22 for types; runtime verified) to build a literal
+  match from user input.
 - For line-oriented scanning of a large file, prefer streaming line-by-line over
   `text().split("\n")` (one giant string + one giant array): use
   `Bun.file(path).stream()` + a chunk splitter, or `Bun.$`/`Bun.spawn` piped tools.
+  (If you do split on 50 KB-sized texts, note 1.5 sped up `split(/\r?\n/)` ~1.3x — still
+  allocation-bound, streaming wins at file scale.)
 
 ```ts
 // Large-file line scanning, chunked (one pass, no giant arrays)

@@ -1,11 +1,9 @@
 # Modules: import attributes, defer, source phase, data imports
 
-- `import source` needs tsconfig `module` ≥ `esnext`/`preserve` to type-check under tsc 7.1.
-
 ## Import attributes (ES2025; Bun loaders)
 
 Type each loader with an attribute-keyed ambient declaration (`declare module "*" with
-`{ type: "text" }`) instead of one wildcard per extension — see
+{ type: "text" }`) instead of one wildcard per extension — see
 [typescript.md](typescript.md). Bun still requires the matching attribute at runtime:
 
 ```ts

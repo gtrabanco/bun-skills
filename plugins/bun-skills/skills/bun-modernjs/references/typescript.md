@@ -68,6 +68,37 @@ bun build --check src/a.ts --outdir dist
 - Keep `tsc` only to emit `.d.ts` — or drop it: `bun build --dts` (and `--library`, which also
   writes a publish-ready `package.json`) generate declarations from the bundler since 1.5.
 
+## TypeScript 7.1 (stable 7.1.2, Dec 2026) — Bun compatibility and novelties
+
+- **Bun is TS 7.1-compatible**: `bun check` follows TS 7.1 and
+  `bun -p process.versions.typescript` reports the exact matched version (`7.1.2` on Bun 1.5).
+  Pin the editor to the same checker so errors agree:
+  `bun add -d typescript@$(bun -p process.versions.typescript)`.
+- Ambient module declarations can key on the import attribute instead of the extension — one
+  declaration covers every text import, and an attribute-less import fails `bun check` with
+  TS2307 (probed on 7.1.2), exactly the discipline Bun's loaders already require at runtime:
+
+  ```ts
+  declare module "*" with { type: "text" } {
+    const content: string;
+    export default content;
+  }
+  // import readme from "./README.md" with { type: "text" }  ✓
+  // import readme from "./README.md"                        ✗ Cannot find module
+  ```
+
+  `type: "bytes"`/`"css"` follow the same shape; match them to the bundled loader table
+  (see [modules.md](modules.md)). Do not ship these declarations in published packages.
+
+- `--target`/`--lib es2026` are stable: `Iterator.concat`, `Map.prototype.getOrInsert`,
+  `Math.sumPrecise`, `Error.isError` and `Array.fromAsync` moved out of `esnext`.
+- Stricter distributive conditional types can produce new errors on code that passed 7.0;
+  expect a small fix-up pass on generic-heavy code (tuple brackets `[A] extends [B]` opt out
+  only when you do not need distribution).
+- 7.x dropped the classic `ts` compiler object (`transpileModule` and friends) — one more
+  reason the bundler owns emit (`bun build --dts`); anything embedding the old compiler API
+  stays on TS 6, while `bun check` needs no `typescript` install at all.
+
 ## Type stripping rules (what Bun runs)
 
 - Type-only `.ts` runs directly. **Not supported** by stripping (they need a real build):
@@ -115,4 +146,5 @@ const page = Number(query.page); // convert, don't cast
 
 - [x] `bun add -d @types/bun` (dev dep, not types-published)
 - [x] tsconfig lists `"types": ["bun"]` (+ others used: react, node for dual-target)
+- [x] editor agrees with `bun check`? `typescript` pinned to `process.versions.typescript` (7.1)
 - [x] running CLI being locked to engine version? use engine-range in `engines` field

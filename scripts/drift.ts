@@ -209,6 +209,11 @@ const docAnchors: Array<{ url: string; file: string; needles: string[] }> = [
     needles: ["--type-aware", "--fix", "--doctor", "bunfig.toml"],
   },
   {
+    url: "https://bun.com/docs/typescript-6.md",
+    file: "skills/bun-modernjs/references/typescript.md",
+    needles: ["types", "@types/bun", "bun check"],
+  },
+  {
     url: "https://bun.com/docs/format.md",
     file: "skills/bun-cli/SKILL.md",
     needles: ["--staged", "--changed", "bunfig.toml"],

@@ -79,13 +79,17 @@ bun build --check src/a.ts --outdir dist
   TS2307 (probed on 7.1.2), exactly the discipline Bun's loaders already require at runtime:
 
   ```ts
-  declare module "*" with { type: "text" } { const content: string; export default content; }
+  declare module "*" with { type: "text" } {
+    const content: string;
+    export default content;
+  }
   // import readme from "./README.md" with { type: "text" }  ✓
   // import readme from "./README.md"                        ✗ Cannot find module
   ```
 
   `type: "bytes"`/`"css"` follow the same shape; match them to the bundled loader table
   (see [modules.md](modules.md)). Do not ship these declarations in published packages.
+
 - `--target`/`--lib es2026` are stable: `Iterator.concat`, `Map.prototype.getOrInsert`,
   `Math.sumPrecise`, `Error.isError` and `Array.fromAsync` moved out of `esnext`.
 - Stricter distributive conditional types can produce new errors on code that passed 7.0;

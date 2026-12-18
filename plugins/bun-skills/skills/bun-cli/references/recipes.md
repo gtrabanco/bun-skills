@@ -81,7 +81,7 @@ Lockfile notes: `bun.lock` is text (JSONC-ish); diffable and reviewable. Deleted
 ## Type checking
 
 ```bash
-bun check                         # all files, all cores; tsc7.1-parity messages
+bun check                         # all files, all cores; tsc 7.1-parity messages
 bun check --incremental           # tsconfig.bun-check.tsbuildinfo cache (gitignore it)
 bun check -p packages/server      # project
 bun check -b                      # references too

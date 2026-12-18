@@ -1,6 +1,12 @@
 # Modules: import attributes, defer, source phase, data imports
 
+- `import source` needs tsconfig `module` ≥ `esnext`/`preserve` to type-check under tsc 7.1.
+
 ## Import attributes (ES2025; Bun loaders)
+
+Type each loader with an attribute-keyed ambient declaration (`declare module "*" with
+`{ type: "text" }`) instead of one wildcard per extension — see
+[typescript.md](typescript.md). Bun still requires the matching attribute at runtime:
 
 ```ts
 import cfg from "./config.json" with { type: "json" };
@@ -54,7 +60,9 @@ const { exports } = await WebAssembly.instantiate(wasmModule);
 
 - Since Bun 1.5 this works in `bun run`, `bun build`, `bun compile` and the dev server
   (and `import.source()` dynamically); browser bundles fetch+compile for you.
-- Node parity partial; `tsc` 6.0 does not parse it (Bun's `bun check` does).
+- Node parity partial. TS 7.1 parses `import source` (TS 6 did not) — it needs
+  `--module esnext|nodenext|preserve` plus the `esnext` lib; `bun check` (TS 7.1 parity)
+  accepts it.
 
 ## CommonJS/ESM interop on Bun
 

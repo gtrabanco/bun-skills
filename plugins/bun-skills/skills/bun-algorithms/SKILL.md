@@ -9,6 +9,13 @@ description: >
   Covers measured idioms, when each algorithm wins, memory/GC pressure (JSC
   generational GC), Bun-native primitives (Bun.hash, ArrayBufferSink, FileSink,
   sqlite, typed arrays) and benchmarking with mitata/Bun.nanoseconds.
+license: MIT
+compatibility: Requires the Bun runtime (JavaScriptCore); benchmarks need mitata (bun add -d mitata). Verified against Bun 1.5.x.
+metadata:
+  author: gtrabanco
+  version: "1.1.0"
+  repository: https://github.com/gtrabanco/bun-skills
+  category: runtime-performance
 ---
 
 # Bun performance algorithms (JavaScriptCore edition)

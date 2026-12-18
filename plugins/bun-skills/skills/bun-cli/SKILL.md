@@ -12,6 +12,13 @@ description: >
   (upgrade --canary / --stable, .bun-version, setup-bun, crash reports).
   Use whenever a Bun command must be composed, debugged, configured in CI,
   or when deciding whether a flag exists on the installed version.
+license: MIT
+compatibility: Requires the Bun runtime; flags verified against bun --help on 1.5.x, re-verify on older binaries.
+metadata:
+  author: gtrabanco
+  version: "1.1.0"
+  repository: https://github.com/gtrabanco/bun-skills
+  category: cli
 ---
 
 # Bun CLI for agents: discovery first

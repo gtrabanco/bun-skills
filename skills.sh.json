@@ -1,0 +1,21 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Runtime performance",
+      "description": "Measured algorithm and data-structure idioms for hot paths under Bun/JavaScriptCore.",
+      "skills": ["bun-algorithms"]
+    },
+    {
+      "title": "Modern JS/TS",
+      "description": "Per-feature availability matrix for modern JavaScript and TypeScript on Bun and Node, with probe-first discipline.",
+      "skills": ["bun-modernjs"]
+    },
+    {
+      "title": "CLI",
+      "description": "Driving the Bun CLI correctly: discovery-first flags, tests, installs, builds, CI and release channels.",
+      "skills": ["bun-cli"]
+    }
+  ]
+}

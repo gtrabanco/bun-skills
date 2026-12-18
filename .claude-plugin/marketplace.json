@@ -1,0 +1,22 @@
+{
+  "metadata": {
+    "pluginRoot": "./"
+  },
+  "plugins": [
+    {
+      "name": "Bun performance",
+      "source": "./skills",
+      "skills": ["./bun-algorithms"]
+    },
+    {
+      "name": "Bun modern JS",
+      "source": "./skills",
+      "skills": ["./bun-modernjs"]
+    },
+    {
+      "name": "Bun CLI",
+      "source": "./skills",
+      "skills": ["./bun-cli"]
+    }
+  ]
+}

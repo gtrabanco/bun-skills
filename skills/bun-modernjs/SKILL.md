@@ -10,6 +10,13 @@ description: >
   or when deciding polyfill-vs-native for a target runtime. Includes an
   anti-assumption probe script to verify features against the installed Bun
   before relying on them.
+license: MIT
+compatibility: Targets Bun >= 1.2 and Node >= 22; per-feature minimums live in references/availability.md. Verified against Bun 1.5.x.
+metadata:
+  author: gtrabanco
+  version: "1.1.0"
+  repository: https://github.com/gtrabanco/bun-skills
+  category: modern-javascript
 ---
 
 # Modern JS/TS on Bun and Node

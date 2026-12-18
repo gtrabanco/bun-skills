@@ -1,0 +1,29 @@
+name: Provenance check
+
+# CONTRIBUTING.md rule: AI-assisted PRs/issues carry exactly one provenance line
+# ("autonomous agent" or "human instructions"). Machine-authored contributions
+# without one fail here; human contributions pass.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened]
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  signature:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "latest"
+      - name: Check the PR/issue body carries the provenance signature
+        env:
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          CI_MODE: pr
+        run: bun run scripts/pr-signature.ts

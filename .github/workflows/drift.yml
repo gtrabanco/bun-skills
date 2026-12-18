@@ -1,0 +1,99 @@
+name: Skill drift review
+
+# Watches the sources the three skills depend on (Bun releases, docs anchors,
+# CLI flag surface, runtime feature matrix, TC39 stage-4) and opens one PR with
+# the items a human must review whenever the watchdog finds drift.
+#
+# Pacing: Bun lands patch after patch (every 2-5 weeks). This weekly job walks the
+# release chain patch by patch, probing docs, flags and the JS-feature matrix
+# against the newest patch binary; the SAME PR accumulates those findings, and
+# escalates with the heavy items the moment the chain reaches a new minor/major.
+
+on:
+  schedule:
+    - cron: "30 4 * * 1" # Mondays 04:30 UTC
+  workflow_dispatch: {} # manual / API-triggered anytime
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: drift-review
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "latest" # probe against current stable
+          # bun-version: "canary"      # switch on canary-review weeks, see SKILL.md
+
+      - name: Install dev deps (mitata for benches)
+        run: bun install --frozen-lockfile
+
+      - name: Run drift watchdog
+        run: bun run scripts/drift.ts reports/drift
+
+      - name: Compute review items
+        id: drift
+        run: |
+          count=$(bun -e 'const r = await Bun.file("reports/drift/drift-report.json").json(); console.log(r.counts.review)')
+          echo "review_count=$count" >> "$GITHUB_OUTPUT"
+          echo "review items: $count"
+
+      - name: Always run the correctness gates on the current tree
+        run: bun run sync:plugins && bun run guard
+
+      - name: Open or update the review PR
+        if: steps.drift.outputs.review_count != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          bun run scripts/drift-pr.ts
+          DATE=$(date +%F)
+          BRANCH="drift/review-$DATE"
+          git config user.name "bun-skills drift bot"
+          git config user.email "actions@users.noreply.github.com"
+
+          # PR carries the drift report as the review checklist; only report
+          # artifacts are committed (skills edits stay manual).
+          git add reports/drift
+          if git diff --cached --quiet; then
+            echo "no report changes to commit"
+            exit 0
+          fi
+          git commit -m "drift: review items for $DATE" -m 'AI Generated message with "autonomous agent"'
+          git push -f origin "$BRANCH"
+
+          gh pr list --head "$BRANCH" --state open --json number \
+            --jq '.[0].number' > /tmp/pr.txt || true
+          PR_NUM=$(cat /tmp/pr.txt)
+          if [ -n "$PR_NUM" ] && [ "$PR_NUM" != "null" ]; then
+            gh pr edit "$PR_NUM" --body-file reports/drift/pr-body.md
+          else
+            gh pr create \
+              --title "drift: skill review items for $DATE" \
+              --body-file reports/drift/pr-body.md \
+              --head "$BRANCH" \
+              --label "drift-review" || \
+            gh pr create \
+              --title "drift: skill review items for $DATE" \
+              --body-file reports/drift/pr-body.md \
+              --head "$BRANCH"
+          fi
+
+      - name: Upload the raw report always (even when clean)
+        uses: actions/upload-artifact@v4
+        with:
+          name: drift-report
+          path: |
+            reports/drift/drift-report.json
+            reports/drift/drift-report.md
+          retention-days: 90

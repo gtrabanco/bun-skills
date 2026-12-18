@@ -1,0 +1,21 @@
+{
+  "name": "bun-skills",
+  "version": "1.0.0",
+  "description": "Agent skills for the Bun runtime: TypeScript performance idioms, modern JavaScript/TypeScript usage, and the Bun within-repo agent guide conventions.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "bun test",
+    "fmt": "bun fmt",
+    "sync:plugins": "bun run scripts/sync-plugins.ts",
+    "guard": "bun run scripts/smoke.ts && bun test && bun check && bun fmt --check && bun lint",
+    "drift": "bun run scripts/drift.ts reports/drift",
+    "drift:pr": "bun run scripts/drift-pr.ts",
+    "provenance": "bun run scripts/pr-signature.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "bun-types": "latest",
+    "mitata": "^1.0.34"
+  }
+}

@@ -51,11 +51,11 @@ Each skill is a small `SKILL.md` (progressive loading) with self-contained `refe
 With the CLI (auto-detects your agent):
 
 ```bash
-npx skills add gtrabanco/bun-skills --skill bun-algorithms
-npx skills add gtrabanco/bun-skills --skill bun-modernjs
-npx skills add gtrabanco/bun-skills --skill bun-cli
+bunx -y skills add gtrabanco/bun-skills --skill bun-algorithms
+bunx -y skills add gtrabanco/bun-skills --skill bun-modernjs
+bunx -y skills add gtrabanco/bun-skills --skill bun-cli
 # or everything at once:
-npx skills add gtrabanco/bun-skills --all
+bunx -y skills add gtrabanco/bun-skills --all
 ```
 
 ### Manual Installation (Claude Code layout)
